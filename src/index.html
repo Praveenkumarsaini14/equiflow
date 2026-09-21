@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>EquiFlow — AI-Powered Microfinance Solvency & Dynamic Restructuring</title>
+<meta name="description" content="EquiFlow: Dynamic Microloan Repayment & Cash-Flow Planning System for MFI underwriters."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<!-- React 18 + Babel Standalone (JSX) -->
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.23.2/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#070d1a;font-family:'Inter',sans-serif;color:#e2e8f0;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#0f172a}
+::-webkit-scrollbar-thumb{background:#1e3a5f;border-radius:3px}
+
+/* ---- LAYOUT ---- */
+.app{display:flex;flex-direction:column;min-height:100vh}
+.header{position:sticky;top:0;z-index:100;background:rgba(7,13,26,0.95);backdrop-filter:blur(16px);border-bottom:1px solid rgba(52,211,153,0.12);padding:10px 24px}
+.header-inner{max-width:1600px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+.main{flex:1;padding:20px 24px;max-width:1600px;margin:0 auto;width:100%}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:1100px){.split{grid-template-columns:1fr}}
+.footer{border-top:1px solid rgba(52,211,153,0.1);padding:10px 24px;margin-top:12px}
+.footer-inner{max-width:1600px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#334155}
+
+/* ---- GLASS CARDS ---- */
+.card{background:rgba(11,18,35,0.9);border:1px solid rgba(51,65,85,0.55);border-radius:16px;padding:18px;backdrop-filter:blur(8px)}
+.card-sm{background:rgba(11,18,35,0.9);border:1px solid rgba(51,65,85,0.55);border-radius:12px;padding:14px}
+
+/* ---- GRADIENTS / COLORS ---- */
+.grad-text{background:linear-gradient(135deg,#34d399,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.grad-text-amber{background:linear-gradient(135deg,#f59e0b,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* ---- BUTTONS ---- */
+.btn{border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:all .22s ease;font-size:13px}
+.btn-primary{background:linear-gradient(135deg,#10b981,#0891b2);color:#fff;padding:11px 18px}
+.btn-primary:hover:not(:disabled){background:linear-gradient(135deg,#059669,#0e7490);transform:translateY(-2px);box-shadow:0 10px 30px rgba(16,185,129,0.38)}
+.btn-primary:disabled{opacity:.38;cursor:not-allowed}
+.btn-sec{background:rgba(30,41,59,0.85);border:1px solid rgba(71,85,105,0.6);color:#cbd5e1;padding:9px 14px;font-size:12px;border-radius:10px}
+.btn-sec:hover{background:rgba(51,65,85,0.85);border-color:rgba(52,211,153,0.45);transform:translateY(-1px)}
+.btn-danger{background:linear-gradient(135deg,#dc2626,#7c3aed);color:#fff;padding:9px 14px;font-size:12px;border-radius:10px}
+.btn-danger:hover{background:linear-gradient(135deg,#b91c1c,#6d28d9);transform:translateY(-1px);box-shadow:0 8px 24px rgba(220,38,38,0.35)}
+
+/* ---- SLIDER ---- */
+.slider{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:linear-gradient(to right,#10b981,#0891b2);outline:none;cursor:pointer}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#34d399,#22d3ee);cursor:pointer;box-shadow:0 0 10px rgba(52,211,153,0.55);border:2px solid #070d1a}
+
+/* ---- METRIC CARDS ---- */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+@media(max-width:800px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.mc{border-radius:14px;padding:14px 16px;transition:transform .2s}
+.mc:hover{transform:translateY(-2px)}
+
+/* ---- TABLE ---- */
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+thead th{padding:7px 8px;text-align:left;font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#475569;border-bottom:1px solid rgba(51,65,85,0.55)}
+thead th.right{text-align:right}
+tbody tr{border-bottom:1px solid rgba(51,65,85,0.3);transition:background .15s}
+tbody tr:nth-child(even){background:rgba(30,41,59,0.3)}
+tbody tr:hover{background:rgba(51,65,85,0.25)}
+tbody td{padding:6px 8px;color:#cbd5e1}
+tbody td.right{text-align:right}
+tbody td.mono{font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---- BADGES / TAGS ---- */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:600}
+.tag{display:inline-flex;align-items:flex-start;gap:6px;padding:8px 12px;border-radius:10px;font-size:11.5px;font-weight:500;line-height:1.5}
+
+/* ---- TOAST ---- */
+.toast{position:fixed;top:18px;right:18px;z-index:9999;max-width:370px;padding:13px 16px;border-radius:14px;backdrop-filter:blur(18px);box-shadow:0 20px 60px rgba(0,0,0,0.7);display:flex;align-items:flex-start;gap:10px;animation:toastIn .35s ease-out}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---- TABS ---- */
+.tabs{display:flex;gap:4px;background:rgba(15,23,42,0.7);border-radius:8px;padding:3px}
+.tab{padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:none;font-family:'Inter',sans-serif;transition:all .2s}
+.tab.active{background:rgba(16,185,129,0.18);color:#34d399;outline:1px solid rgba(16,185,129,0.35)}
+.tab.inactive{background:transparent;color:#64748b}
+
+/* ---- SELECT ---- */
+select{background:rgba(15,23,42,0.9);border:1px solid rgba(71,85,105,0.65);color:#e2e8f0;font-size:11.5px;font-family:'Inter',sans-serif;border-radius:9px;padding:7px 28px 7px 10px;outline:none;cursor:pointer;max-width:280px;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+background-repeat:no-repeat;background-position:right 8px center;background-size:13px;-webkit-appearance:none}
+select option{background:#1e293b;color:#e2e8f0}
+
+/* ---- SVG CHART ---- */
+.chart-wrap{width:100%;position:relative;user-select:none}
+.chart-tooltip{position:absolute;pointer-events:none;background:rgba(7,13,26,0.97);border:1px solid rgba(71,85,105,0.7);border-radius:10px;padding:9px 13px;font-size:11px;box-shadow:0 12px 40px rgba(0,0,0,0.6);z-index:50;min-width:160px}
+
+/* ---- MISC ---- */
+.divider{height:1px;background:rgba(51,65,85,0.5);margin:12px 0}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.pulse-dot{animation:pulseD 1.8s ease-in-out infinite}
+@keyframes pulseD{0%,100%{opacity:1}50%{opacity:.3}}
+.row-stack{display:flex;flex-direction:column;gap:12px}
+.risk-bar{display:flex;height:13px;border-radius:7px;overflow:hidden;background:rgba(30,41,59,0.8)}
+.xai-card{display:flex;gap:10px;padding:11px 13px;border-radius:11px;background:rgba(15,23,42,0.7);border:1px solid rgba(51,65,85,0.5);transition:border-color .2s}
+.xai-card:hover{border-color:rgba(52,211,153,0.3)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+/* =====================================================================
+   DATA
+===================================================================== */
+const DATA = {
+  A:{
+    name:'Ramesh Patel', type:'Seasonal Cotton Farmer',
+    sub:'Severe Cash Dip during Sowing Season · High Post-Harvest Recovery',
+    location:'Vidarbha, Maharashtra', score:712,
+    loan:50000, emi:4800, tenure:12,
+    disbursed:'Jan 2026', officer:'Kavita Sharma', risk:'SEASONAL',
+    stressTag:'Temporary Seasonal Deficit (Drought / Planting) — Solvency Risk: LOW (91% Historical Peak Recovery)',
+    stressColor:{bg:'rgba(245,158,11,0.1)',border:'rgba(245,158,11,0.35)',text:'#fbbf24'},
+    cf:[12000,9500,7200,5100,3200,1800,900,1100,2400,18000,32000,24000],
+    orig:[4800,4800,4800,4800,4800,4800,4800,4800,4800,4800,4800,4800],
+    dyn:[4800,4800,4200,3000,1500,800,800,800,3500,8200,8200,6100],
+    types:['normal','normal','reduced','reduced','reduced','interest','interest','interest','normal','surge','surge','surge'],
+    stressIdx:[5,6,7], shockIdx:[5,6,7,8], defaultCount:4,
+    xai:[
+      {icon:'🌾',t:'Harvest Cycle Detected',b:'Agricultural harvest cycle indicates 4.2× cash surge in Q4 (Oct–Dec) based on 3-year crop revenue records.'},
+      {icon:'✅',t:'Zero Post-Monsoon Defaults',b:'Borrower has zero historical defaults during post-monsoon harvest periods over 3 consecutive years.'},
+      {icon:'💰',t:'Working Capital Preservation',b:'Reducing EMI by 78% in Jul–Aug–Sep preserves sowing working capital and directly prevents cascading default.'},
+      {icon:'📊',t:'Stress Zone Quantified',b:'Cash availability dips below EMI for 4 months (May–Aug). Model confidence: 93.4% full recovery.'},
+    ],
+  },
+  B:{
+    name:'Sunita Devi', type:'Rural Handicrafts Artisan',
+    sub:'Erratic Weekly Inflows · Steady Median Revenue',
+    location:'Jaipur, Rajasthan', score:681,
+    loan:35000, emi:3400, tenure:12,
+    disbursed:'Feb 2026', officer:'Ramesh Gupta', risk:'ERRATIC',
+    stressTag:'Erratic Weekly Revenue Variance — Solvency Risk: MODERATE (72% Consistent Monthly Median)',
+    stressColor:{bg:'rgba(249,115,22,0.1)',border:'rgba(249,115,22,0.35)',text:'#fb923c'},
+    cf:[7200,3100,9800,2200,8400,4100,1900,6300,3800,11200,5600,13400],
+    orig:[3400,3400,3400,3400,3400,3400,3400,3400,3400,3400,3400,3400],
+    dyn:[3400,1200,5200,900,4800,2600,800,4200,2100,5800,3400,6600],
+    types:['normal','reduced','surge','interest','surge','normal','interest','surge','reduced','surge','normal','surge'],
+    stressIdx:[1,3,6], shockIdx:[6,7,8], defaultCount:3,
+    xai:[
+      {icon:'🎨',t:'Festival Demand Spikes Detected',b:'Handicraft revenue spikes 3.1× during Diwali (Oct) and export fair seasons (Mar, Dec).'},
+      {icon:'📈',t:'Positive Revenue Trend',b:'Median monthly income grew 14% YoY over 2 years — stable upward mobility despite weekly variance.'},
+      {icon:'🔄',t:'Variance-Linked Schedule',b:'Dynamic EMI links to weekly sales reports via field officer app — auto-adjusts when variance exceeds ±40%.'},
+      {icon:'🛡️',t:'Buffer Month Cushion',b:'High-revenue months (Mar, Oct, Dec) accumulate a 2-month EMI buffer to cover low-revenue gaps.'},
+    ],
+  },
+  C:{
+    name:'Vikas Kumar', type:'Urban Auto-Rickshaw Driver',
+    sub:'Stable Daily Inflows · Sudden Vehicle Repair Shock',
+    location:'Lucknow, Uttar Pradesh', score:748,
+    loan:28000, emi:2800, tenure:10,
+    disbursed:'Mar 2026', officer:'Anjali Singh', risk:'SHOCK',
+    stressTag:'One-Time Vehicle Repair Shock (Aug) — Solvency Risk: VERY LOW (97% Pre/Post Stability)',
+    stressColor:{bg:'rgba(6,182,212,0.1)',border:'rgba(6,182,212,0.35)',text:'#22d3ee'},
+    cf:[9200,8700,9500,8900,8400,7800,6200,1400,5100,9100,9400,10200],
+    orig:[2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800],
+    dyn:[2800,2800,2800,2800,2800,2800,1600,600,2200,4200,3800,2800],
+    types:['normal','normal','normal','normal','normal','normal','reduced','interest','reduced','surge','surge','normal'],
+    stressIdx:[7], shockIdx:[7,8], defaultCount:1,
+    xai:[
+      {icon:'🚗',t:'Isolated Shock Identified',b:'Vehicle repair cost of ₹14,200 in August is a one-time shock with no structural income disruption.'},
+      {icon:'📅',t:'Pre-shock Stability Score',b:'Borrower maintained 100% on-time payments for 7 consecutive months prior to the shock event.'},
+      {icon:'⚡',t:'Rapid Recovery Profile',b:'Daily fare income resumes full earning capacity within 14 days post-repair, per field officer assessment.'},
+      {icon:'🏦',t:'Minimal Restructuring Needed',b:'Only 2 months need EMI reduction. Micro-moratorium in Aug + catch-up in Oct–Nov clears all arrears.'},
+    ],
+  },
+};
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* =====================================================================
+   SVG AREA CHART
+===================================================================== */
+function AreaChart({ data, emi, stressIdx, shockIdx, shock }) {
+  const [tip, setTip] = useState(null);
+  const svgRef = useRef(null);
+  const W = 500, H = 180, padL = 52, padR = 12, padT = 10, padB = 28;
+  const innerW = W - padL - padR, innerH = H - padT - padB;
+
+  const cfVals = data.map((v, i) => shock && shockIdx.includes(i) ? Math.round(v * 0.35) : v);
+  const allVals = [...cfVals, emi];
+  const maxV = Math.max(...allVals) * 1.12;
+  const minV = 0;
+  const scaleY = v => padT + innerH - ((v - minV) / (maxV - minV)) * innerH;
+  const scaleX = i => padL + (i / (cfVals.length - 1)) * innerW;
+
+  const pts = cfVals.map((v, i) => [scaleX(i), scaleY(v)]);
+  const emiY = scaleY(emi);
+
+  const toPath = (points) => points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const cfPath = toPath(pts);
+  const cfArea = cfPath + ` L${pts[pts.length-1][0].toFixed(1)},${(padT+innerH).toFixed(1)} L${pts[0][0].toFixed(1)},${(padT+innerH).toFixed(1)} Z`;
+  const emiPath = `M${padL},${emiY.toFixed(1)} L${(padL+innerW).toFixed(1)},${emiY.toFixed(1)}`;
+
+  const yTicks = 4;
+  const yTickVals = Array.from({length:yTicks+1}, (_,i) => Math.round(minV + (maxV - minV) * i / yTicks));
+
+  const handleMouseMove = (e) => {
+    const rect = svgRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const mx = (e.clientX - rect.left) * (W / rect.width) - padL;
+    const idx = Math.round((mx / innerW) * (cfVals.length - 1));
+    if (idx >= 0 && idx < cfVals.length) {
+      setTip({ idx, x: e.clientX - rect.left, y: e.clientY - rect.top });
+    }
+  };
+
+  return (
+    <div className="chart-wrap" style={{position:'relative'}}>
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} style={{width:'100%',height:'auto',display:'block'}}
+        onMouseMove={handleMouseMove} onMouseLeave={() => setTip(null)}>
+        <defs>
+          <linearGradient id="gCF" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#10b981" stopOpacity="0.4"/>
+            <stop offset="100%" stopColor="#10b981" stopOpacity="0.02"/>
+          </linearGradient>
+          <linearGradient id="gEMI" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#ef4444" stopOpacity="0.18"/>
+            <stop offset="100%" stopColor="#ef4444" stopOpacity="0.02"/>
+          </linearGradient>
+        </defs>
+
+        {/* Grid */}
+        {yTickVals.map(v => (
+          <g key={v}>
+            <line x1={padL} y1={scaleY(v).toFixed(1)} x2={padL+innerW} y2={scaleY(v).toFixed(1)} stroke="rgba(51,65,85,0.4)" strokeWidth="1"/>
+            <text x={padL-6} y={scaleY(v)+4} textAnchor="end" fill="#475569" fontSize="9">
+              {v>=1000?`₹${(v/1000).toFixed(0)}K`:`₹${v}`}
+            </text>
+          </g>
+        ))}
+
+        {/* Stress zone highlights */}
+        {stressIdx.map(si => {
+          if (si >= cfVals.length) return null;
+          const x0 = scaleX(si) - (innerW / (cfVals.length - 1)) * 0.5;
+          const x1 = scaleX(si) + (innerW / (cfVals.length - 1)) * 0.5;
+          return <rect key={si} x={x0} y={padT} width={x1-x0} height={innerH} fill="rgba(239,68,68,0.13)" rx="2"/>;
+        })}
+
+        {/* EMI area + line */}
+        <rect x={padL} y={emiY} width={innerW} height={padT+innerH-emiY} fill="url(#gEMI)"/>
+        <path d={emiPath} fill="none" stroke="#ef4444" strokeWidth="1.8" strokeDasharray="6,4"/>
+
+        {/* CF area + line */}
+        <path d={cfArea} fill="url(#gCF)"/>
+        <path d={cfPath} fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"/>
+
+        {/* Dots */}
+        {pts.map(([x,y],i) => (
+          <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r="3.5" fill="#10b981" stroke="#070d1a" strokeWidth="1.5"/>
+        ))}
+
+        {/* X axis labels */}
+        {MONTHS.map((m,i) => (
+          <text key={m} x={scaleX(i).toFixed(1)} y={H-8} textAnchor="middle" fill="#475569" fontSize="9.5">{m}</text>
+        ))}
+
+        {/* Hover crosshair */}
+        {tip && tip.idx >= 0 && (
+          <line x1={scaleX(tip.idx)} y1={padT} x2={scaleX(tip.idx)} y2={padT+innerH} stroke="rgba(148,163,184,0.3)" strokeWidth="1" strokeDasharray="3,2"/>
+        )}
+      </svg>
+
+      {/* Tooltip */}
+      {tip && tip.idx >= 0 && (() => {
+        const i = tip.idx;
+        const ca = cfVals[i];
+        const diff = ca - emi;
+        const tx = tip.x > 320 ? tip.x - 165 : tip.x + 12;
+        return (
+          <div className="chart-tooltip" style={{top: tip.y - 10, left: tx, pointerEvents:'none'}}>
+            <div style={{fontWeight:800,color:'#94a3b8',marginBottom:6,borderBottom:'1px solid rgba(51,65,85,0.5)',paddingBottom:5}}>{MONTHS[i]}</div>
+            <div style={{display:'flex',alignItems:'center',gap:6,marginTop:4}}>
+              <span style={{width:8,height:8,borderRadius:'50%',background:'#10b981',display:'inline-block'}}></span>
+              <span style={{color:'#64748b'}}>Cash Avail:</span>
+              <span style={{color:'#34d399',fontWeight:700}}>₹{ca.toLocaleString('en-IN')}</span>
+            </div>
+            <div style={{display:'flex',alignItems:'center',gap:6,marginTop:4}}>
+              <span style={{width:8,height:8,borderRadius:'50%',background:'#ef4444',display:'inline-block'}}></span>
+              <span style={{color:'#64748b'}}>EMI Due:</span>
+              <span style={{color:'#f87171',fontWeight:700}}>₹{emi.toLocaleString('en-IN')}</span>
+            </div>
+            <div style={{marginTop:6,paddingTop:5,borderTop:'1px solid rgba(51,65,85,0.4)',fontWeight:700,color:diff<0?'#f87171':'#34d399',fontSize:11}}>
+              {diff<0?'▼ Deficit':'▲ Surplus'}: ₹{Math.abs(diff).toLocaleString('en-IN')}
+            </div>
+          </div>
+        );
+      })()}
+    </div>
+  );
+}
+
+/* =====================================================================
+   SVG BAR CHART
+===================================================================== */
+function BarChart({ orig, dyn, generated, types }) {
+  const [tip, setTip] = useState(null);
+  const svgRef = useRef(null);
+  const W = 500, H = 190, padL = 52, padR = 10, padT = 10, padB = 28;
+  const innerW = W - padL - padR, innerH = H - padT - padB;
+  const n = orig.length;
+  const maxV = Math.max(...orig, ...dyn) * 1.15;
+  const scaleY = v => padT + innerH - (v / maxV) * innerH;
+  const barW = innerW / n;
+  const typeColors = {normal:'#22d3ee',reduced:'#fbbf24',interest:'#f87171',surge:'#10b981'};
+
+  const yTicks = 4;
+  const yTickVals = Array.from({length:yTicks+1}, (_,i) => Math.round(maxV * i / yTicks));
+
+  const handleMouseMove = (e) => {
+    const rect = svgRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const mx = (e.clientX - rect.left) * (W / rect.width) - padL;
+    const idx = Math.floor(mx / barW);
+    if (idx >= 0 && idx < n) setTip({idx, x: e.clientX - rect.left, y: e.clientY - rect.top});
+    else setTip(null);
+  };
+
+  return (
+    <div className="chart-wrap" style={{position:'relative'}}>
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} style={{width:'100%',height:'auto',display:'block'}}
+        onMouseMove={handleMouseMove} onMouseLeave={() => setTip(null)}>
+
+        {yTickVals.map(v => (
+          <g key={v}>
+            <line x1={padL} y1={scaleY(v)} x2={padL+innerW} y2={scaleY(v)} stroke="rgba(51,65,85,0.4)" strokeWidth="1"/>
+            <text x={padL-6} y={scaleY(v)+4} textAnchor="end" fill="#475569" fontSize="9">
+              {v>=1000?`₹${(v/1000).toFixed(0)}K`:`₹${v}`}
+            </text>
+          </g>
+        ))}
+
+        {MONTHS.map((m,i) => {
+          const bx = padL + i * barW;
+          const gap = barW * 0.08;
+          const bw = (barW - gap*3) / 2;
+          const origH = ((orig[i]) / maxV) * innerH;
+          const dynH = (dyn[i] / maxV) * innerH;
+          const dynColor = generated ? (typeColors[types[i]] || '#22d3ee') : '#334155';
+          return (
+            <g key={m}>
+              {/* Original bar */}
+              <rect x={bx+gap} y={scaleY(orig[i])} width={bw} height={origH} fill="#ef4444" opacity="0.65" rx="2"/>
+              {/* Dynamic bar */}
+              <rect x={bx+gap*2+bw} y={scaleY(dyn[i])} width={bw} height={dynH} fill={dynColor} opacity={generated?1:0.45} rx="2"/>
+              {/* X label */}
+              <text x={bx+barW/2} y={H-8} textAnchor="middle" fill="#475569" fontSize="9.5">{m}</text>
+            </g>
+          );
+        })}
+
+        {/* Legend */}
+        <rect x={padL} y={H-24} width={8} height={8} fill="#ef4444" opacity="0.65" rx="1"/>
+        <text x={padL+11} y={H-17} fill="#64748b" fontSize="9">Standard Plan</text>
+        <rect x={padL+90} y={H-24} width={8} height={8} fill="#10b981" rx="1"/>
+        <text x={padL+101} y={H-17} fill="#64748b" fontSize="9">EquiFlow Dynamic</text>
+      </svg>
+
+      {tip && tip.idx >= 0 && (() => {
+        const i = tip.idx;
+        const tx = tip.x > 320 ? tip.x - 170 : tip.x + 12;
+        const delta = dyn[i] - orig[i];
+        return (
+          <div className="chart-tooltip" style={{top:tip.y-10, left:tx}}>
+            <div style={{fontWeight:800,color:'#94a3b8',marginBottom:6,borderBottom:'1px solid rgba(51,65,85,0.5)',paddingBottom:5}}>{MONTHS[i]}</div>
+            <div style={{display:'flex',alignItems:'center',gap:6,marginTop:4}}>
+              <span style={{width:8,height:8,borderRadius:'50%',background:'#ef4444',display:'inline-block'}}></span>
+              <span style={{color:'#64748b'}}>Standard:</span>
+              <span style={{color:'#f87171',fontWeight:700}}>₹{orig[i].toLocaleString('en-IN')}</span>
+            </div>
+            <div style={{display:'flex',alignItems:'center',gap:6,marginTop:4}}>
+              <span style={{width:8,height:8,borderRadius:'50%',background:generated?'#10b981':'#475569',display:'inline-block'}}></span>
+              <span style={{color:'#64748b'}}>EquiFlow:</span>
+              <span style={{color:generated?'#34d399':'#94a3b8',fontWeight:700}}>₹{dyn[i].toLocaleString('en-IN')}</span>
+            </div>
+            {generated && <div style={{marginTop:6,paddingTop:5,borderTop:'1px solid rgba(51,65,85,0.4)',fontWeight:700,fontSize:11,color:delta<0?'#34d399':'#fbbf24'}}>
+              Δ {delta>0?'+':''}{delta.toLocaleString('en-IN')}
+            </div>}
+          </div>
+        );
+      })()}
+    </div>
+  );
+}
+
+/* =====================================================================
+   TOAST
+===================================================================== */
+function Toast({ msg, type, onClose }) {
+  useEffect(() => { const t = setTimeout(onClose, 4800); return () => clearTimeout(t); }, [onClose]);
+  const cfg = {
+    success:{bg:'rgba(5,46,22,0.97)',border:'rgba(16,185,129,0.5)',icon:'✅'},
+    danger: {bg:'rgba(69,10,10,0.97)',border:'rgba(220,38,38,0.5)',icon:'🚨'},
+    info:   {bg:'rgba(8,47,73,0.97)',border:'rgba(6,182,212,0.5)',icon:'ℹ️'},
+    warning:{bg:'rgba(69,42,3,0.97)',border:'rgba(245,158,11,0.5)',icon:'⚠️'},
+  }[type] || {bg:'rgba(8,47,73,0.97)',border:'rgba(6,182,212,0.5)',icon:'ℹ️'};
+  return (
+    <div className="toast" style={{background:cfg.bg,border:`1px solid ${cfg.border}`}}>
+      <span style={{fontSize:16,flexShrink:0}}>{cfg.icon}</span>
+      <span style={{fontSize:12.5,color:'#e2e8f0',lineHeight:1.6,flex:1}}>{msg}</span>
+      <button onClick={onClose} style={{background:'none',border:'none',color:'#64748b',cursor:'pointer',fontSize:15,marginLeft:4,flexShrink:0,padding:0,lineHeight:1}}>✕</button>
+    </div>
+  );
+}
+
+/* =====================================================================
+   MAIN APP
+===================================================================== */
+function App() {
+  const [bid, setBid]         = useState('A');
+  const [flex, setFlex]       = useState(1);       // 0=Low 1=Balanced 2=Aggressive
+  const [generated, setGen]   = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [shock, setShock]     = useState(false);
+  const [toast, setToast]     = useState(null);
+  const [tab, setTab]         = useState('chart'); // 'chart' | 'table'
+  const [key, setKey]         = useState(0);       // force re-render charts
+
+  const b = DATA[bid];
+  const notify = (msg, type='success') => setToast({msg, type});
+  const closeToast = useCallback(() => setToast(null), []);
+
+  // flex multiplier
+  const fmult = flex===0 ? 0.75 : flex===2 ? 1.25 : 1;
+  const computeDyn = () => b.dyn.map((v, i) => {
+    let out = v;
+    if (b.types[i]==='surge') out = Math.round(v * fmult);
+    if (b.types[i]==='interest') out = Math.round(v * (flex===0?1.4:flex===2?0.6:1));
+    return Math.max(500, out);
+  });
+  const dynEMI = computeDyn();
+  const totalOrig = b.orig.reduce((s,v)=>s+v,0);
+  const totalDyn  = dynEMI.reduce((s,v)=>s+v,0);
+
+  const handleBorrower = e => {
+    setBid(e.target.value); setGen(false); setShock(false); setKey(k=>k+1);
+    notify(`Profile loaded: ${DATA[e.target.value].name}`, 'info');
+  };
+  const handleGen = () => {
+    setLoading(true);
+    setTimeout(()=>{ setLoading(false); setGen(true); setKey(k=>k+1);
+      notify(`✅ AI schedule generated for ${b.name} — ${['Low','Balanced','Aggressive'][flex]} Flex Tolerance applied.`);
+    }, 1900);
+  };
+  const handleShock = () => {
+    setShock(true); setKey(k=>k+1);
+    notify('🌩️ Extreme Weather Shock simulated! Q3 cash flow down 65%. AI step-up recovery curve recalculated.','danger');
+  };
+  const handleApprove = () => notify(`Schedule approved! SMS agreement sent to ${b.name}'s registered mobile. Field officer notified.`);
+  const handleExport  = () => notify(`Audit PDF for ${b.name} queued — check downloads in ~30 seconds.`, 'info');
+
+  const scoreClr = b.score>=720?{bg:'rgba(16,185,129,0.1)',border:'rgba(16,185,129,0.4)',text:'#34d399',lbl:'Good'}:
+                   b.score>=680?{bg:'rgba(245,158,11,0.1)',border:'rgba(245,158,11,0.4)',text:'#fbbf24',lbl:'Fair'}:
+                                {bg:'rgba(239,68,68,0.1)',border:'rgba(239,68,68,0.4)',text:'#f87171',lbl:'Poor'};
+  const tolLbl = ['Low','Balanced','Aggressive'][flex];
+  const tolClr = ['#22d3ee','#34d399','#fbbf24'][flex];
+  const typeBadge = (t) => ({
+    normal:   {bg:'rgba(34,211,238,0.15)',c:'#22d3ee',l:'Normal'},
+    reduced:  {bg:'rgba(251,191,36,0.15)',c:'#fbbf24',l:'Reduced'},
+    interest: {bg:'rgba(248,113,113,0.15)',c:'#f87171',l:'Interest Only'},
+    surge:    {bg:'rgba(52,211,153,0.15)',c:'#34d399',l:'Surge'},
+  }[t] || {bg:'rgba(34,211,238,0.15)',c:'#22d3ee',l:'Normal'});
+
+  return (
+    <div className="app">
+      {toast && <Toast msg={toast.msg} type={toast.type} onClose={closeToast}/>}
+
+      {/* ===== HEADER ===== */}
+      <header className="header">
+        <div className="header-inner">
+          {/* Logo */}
+          <div style={{display:'flex',alignItems:'center',gap:10,flexShrink:0}}>
+            <div style={{width:36,height:36,borderRadius:10,background:'linear-gradient(135deg,#10b981,#0891b2)',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 0 18px rgba(52,211,153,0.3)',flexShrink:0}}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            </div>
+            <div>
+              <div className="grad-text" style={{fontSize:20,fontWeight:900,lineHeight:1}}>EquiFlow</div>
+              <div style={{fontSize:10,color:'#475569',marginTop:2}}>AI-Powered Microfinance Solvency & Dynamic Restructuring</div>
+            </div>
+          </div>
+
+          {/* Stats strip */}
+          <div style={{display:'flex',flexWrap:'wrap',gap:7,alignItems:'center'}}>
+            {[
+              {lbl:'Portfolio Active',val:'₹42.8L',vc:'#e2e8f0',dot:'#22d3ee'},
+              {lbl:'Healthy',         val:'74%',   vc:'#34d399',dot:'#10b981'},
+              {lbl:'Restructured / Saved',val:'21%',vc:'#fbbf24',dot:'#f59e0b'},
+              {lbl:'Critical Risk',   val:'5%',    vc:'#f87171',dot:'#ef4444'},
+            ].map(s=>(
+              <div key={s.lbl} style={{display:'flex',alignItems:'center',gap:5,padding:'5px 10px',borderRadius:8,background:'rgba(15,23,42,0.7)',border:'1px solid rgba(51,65,85,0.5)',flexShrink:0}}>
+                <span style={{width:6,height:6,borderRadius:'50%',background:s.dot,flexShrink:0,display:'block'}}></span>
+                <span style={{fontSize:10.5,color:'#475569'}}>{s.lbl}</span>
+                <span style={{fontSize:13,fontWeight:800,color:s.vc}}>{s.val}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Borrower selector */}
+          <div style={{display:'flex',alignItems:'center',gap:7,flexShrink:0}}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <select id="borrower-select" value={bid} onChange={handleBorrower}>
+              <option value="A">Ramesh Patel — Seasonal Cotton Farmer</option>
+              <option value="B">Sunita Devi — Rural Handicrafts Artisan</option>
+              <option value="C">Vikas Kumar — Urban Auto Driver</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      {/* ===== MAIN ===== */}
+      <main className="main">
+
+        {/* Metric strip */}
+        <div className="metrics">
+          {[
+            {lbl:'Loan Amount',     val:`₹${(b.loan/1000).toFixed(0)}K`,       sub:`Disbursed: ${b.disbursed}`,   dot:'#22d3ee',bg:'rgba(6,182,212,0.08)',bo:'rgba(6,182,212,0.28)',tc:'#22d3ee'},
+            {lbl:'Base EMI',        val:`₹${b.emi.toLocaleString('en-IN')}/mo`, sub:`Tenure: ${b.tenure} months`,  dot:'#34d399',bg:'rgba(16,185,129,0.08)',bo:'rgba(16,185,129,0.28)',tc:'#34d399'},
+            {lbl:'Potential Defaults',val:`${b.defaultCount} months`,           sub:'Under rigid schedule',         dot:b.defaultCount>2?'#f87171':'#fbbf24',bg:b.defaultCount>2?'rgba(239,68,68,0.08)':'rgba(245,158,11,0.08)',bo:b.defaultCount>2?'rgba(239,68,68,0.28)':'rgba(245,158,11,0.28)',tc:b.defaultCount>2?'#f87171':'#fbbf24'},
+            {lbl:'Field Officer',   val:b.officer,                              sub:b.location,                    dot:'#a78bfa',bg:'rgba(139,92,246,0.08)',bo:'rgba(139,92,246,0.28)',tc:'#a78bfa'},
+          ].map(m=>(
+            <div key={m.lbl} className="mc" style={{background:m.bg,border:`1px solid ${m.bo}`}}>
+              <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:7}}>
+                <span style={{width:6,height:6,borderRadius:'50%',background:m.dot,display:'block',flexShrink:0}}></span>
+                <span style={{fontSize:10,color:'#475569',fontWeight:600,textTransform:'uppercase',letterSpacing:'.06em'}}>{m.lbl}</span>
+              </div>
+              <div style={{fontSize:18,fontWeight:800,color:m.tc,lineHeight:1.2,marginBottom:3}}>{m.val}</div>
+              <div style={{fontSize:10.5,color:'#334155'}}>{m.sub}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Split workspace */}
+        <div className="split">
+
+          {/* ============ LEFT PANEL ============ */}
+          <div className="row-stack">
+
+            {/* Borrower info */}
+            <div className="card">
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,marginBottom:12}}>
+                <div style={{display:'flex',alignItems:'flex-start',gap:10}}>
+                  <div style={{width:40,height:40,borderRadius:'50%',background:'linear-gradient(135deg,#10b981,#06b6d4)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,fontWeight:900,color:'#fff',flexShrink:0}}>
+                    {b.name.charAt(0)}
+                  </div>
+                  <div>
+                    <div style={{fontSize:15,fontWeight:800,color:'#f1f5f9'}}>{b.name}</div>
+                    <div style={{fontSize:11.5,color:'#64748b',marginTop:1}}>{b.type}</div>
+                    <div style={{fontSize:11,color:'#475569',fontStyle:'italic',marginTop:2}}>{b.sub}</div>
+                  </div>
+                </div>
+                <div style={{padding:'5px 10px',borderRadius:8,border:`1px solid ${scoreClr.border}`,background:scoreClr.bg,color:scoreClr.text,fontSize:11.5,fontWeight:700,flexShrink:0,display:'flex',alignItems:'center',gap:5}}>
+                  ⭐ {b.score} — {scoreClr.lbl}
+                </div>
+              </div>
+              <div className="tag" style={{background:b.stressColor.bg,border:`1px solid ${b.stressColor.border}`,color:b.stressColor.text}}>
+                <span style={{flexShrink:0,marginTop:1}}>⚠</span>
+                <span>{b.stressTag}</span>
+              </div>
+            </div>
+
+            {/* Cash-flow chart */}
+            <div className="card">
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12,flexWrap:'wrap',gap:8}}>
+                <div>
+                  <div style={{fontSize:13,fontWeight:700,color:'#f1f5f9'}}>Cash-Flow vs EMI Obligation</div>
+                  <div style={{fontSize:10.5,color:'#64748b',marginTop:2}}>12-month projected timeline · red zones = stress months</div>
+                </div>
+                <div style={{display:'flex',gap:6,alignItems:'center'}}>
+                  {shock && <span style={{padding:'3px 9px',borderRadius:6,background:'rgba(239,68,68,0.15)',border:'1px solid rgba(239,68,68,0.4)',color:'#f87171',fontSize:10.5,fontWeight:600}}>⚡ Shock Active</span>}
+                  <span style={{padding:'3px 9px',borderRadius:6,background:'rgba(30,41,59,0.8)',border:'1px solid rgba(51,65,85,0.5)',color:'#64748b',fontSize:10.5}}>{b.risk}</span>
+                </div>
+              </div>
+
+              <AreaChart key={key} data={b.cf} emi={b.emi} stressIdx={b.stressIdx} shockIdx={b.shockIdx} shock={shock}/>
+
+              <div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:10}}>
+                <div style={{display:'flex',alignItems:'center',gap:6,padding:'4px 10px',borderRadius:6,background:'rgba(16,185,129,0.08)',border:'1px solid rgba(16,185,129,0.25)',fontSize:10.5,color:'#34d399'}}>
+                  <span style={{width:10,height:3,background:'#10b981',borderRadius:2,display:'block'}}></span> Cash Availability
+                </div>
+                <div style={{display:'flex',alignItems:'center',gap:6,padding:'4px 10px',borderRadius:6,background:'rgba(239,68,68,0.08)',border:'1px solid rgba(239,68,68,0.25)',fontSize:10.5,color:'#f87171'}}>
+                  <span style={{width:10,height:2,background:'repeating-linear-gradient(90deg,#ef4444 0,#ef4444 4px,transparent 4px,transparent 7px)',display:'block'}}></span> Rigid EMI Line
+                </div>
+                <div style={{display:'flex',alignItems:'center',gap:6,padding:'4px 10px',borderRadius:6,background:'rgba(239,68,68,0.06)',border:'1px solid rgba(239,68,68,0.2)',fontSize:10.5,color:'#f87171'}}>
+                  <span style={{width:10,height:10,borderRadius:2,background:'rgba(239,68,68,0.3)',display:'block'}}></span>
+                  Stress Zone ({b.stressIdx.map(i=>MONTHS[i]).join(', ')})
+                </div>
+              </div>
+            </div>
+
+            {/* Monthly table */}
+            <div className="card">
+              <div style={{fontSize:13,fontWeight:700,color:'#f1f5f9',marginBottom:12}}>Monthly Cash Flow Breakdown</div>
+              <div style={{overflowX:'auto',borderRadius:8}}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Month</th>
+                      <th className="right">Cash Available</th>
+                      <th className="right">EMI Due</th>
+                      <th className="right">Surplus / Deficit</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {b.cf.map((ca,i) => {
+                      const actualCa = shock && b.shockIdx.includes(i) ? Math.round(ca*0.35) : ca;
+                      const diff = actualCa - b.emi;
+                      const stress = diff < 0;
+                      return (
+                        <tr key={i} style={{background:stress?'rgba(239,68,68,0.05)':''}}>
+                          <td className="mono" style={{color:stress?'#f87171':'#cbd5e1'}}>{MONTHS[i]}</td>
+                          <td className="right mono" style={{color:'#34d399'}}>₹{actualCa.toLocaleString('en-IN')}</td>
+                          <td className="right" style={{color:'#94a3b8'}}>₹{b.emi.toLocaleString('en-IN')}</td>
+                          <td className="right mono" style={{color:stress?'#f87171':'#34d399',fontWeight:700}}>
+                            {stress?'▼':'▲'} ₹{Math.abs(diff).toLocaleString('en-IN')}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          {/* ============ RIGHT PANEL ============ */}
+          <div className="row-stack">
+
+            {/* Engine card */}
+            <div className="card">
+              <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:16}}>
+                <div style={{width:30,height:30,borderRadius:8,background:'linear-gradient(135deg,#7c3aed,#06b6d4)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <div>
+                  <div style={{fontSize:13,fontWeight:700,color:'#f1f5f9'}}>Dynamic Restructuring Engine</div>
+                  <div style={{fontSize:10.5,color:'#64748b',marginTop:1}}>XAI-powered schedule optimisation</div>
+                </div>
+              </div>
+
+              {/* Slider */}
+              <div style={{marginBottom:16}}>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}>
+                  <span style={{fontSize:10.5,color:'#64748b',fontWeight:600,textTransform:'uppercase',letterSpacing:'.06em'}}>Repayment Flex Tolerance</span>
+                  <span style={{fontSize:14,fontWeight:800,color:tolClr}}>{tolLbl}</span>
+                </div>
+                <input id="flex-slider" type="range" min="0" max="2" step="1" value={flex}
+                  onChange={e=>{setFlex(+e.target.value);setGen(false);}} className="slider"/>
+                <div style={{display:'flex',justifyContent:'space-between',fontSize:10,color:'#334155',marginTop:4}}>
+                  <span>Conservative</span><span>Balanced</span><span>Aggressive</span>
+                </div>
+              </div>
+
+              <button id="generate-btn" onClick={handleGen} disabled={loading} className="btn btn-primary" style={{width:'100%'}}>
+                {loading
+                  ? <><svg className="spin" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg> Analysing Cash Patterns…</>
+                  : <><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Generate AI Restructured Schedule</>
+                }
+              </button>
+            </div>
+
+            {/* Schedule comparison */}
+            <div className="card">
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12,flexWrap:'wrap',gap:8}}>
+                <div style={{fontSize:13,fontWeight:700,color:'#f1f5f9'}}>Repayment Schedule Comparison</div>
+                <div className="tabs">
+                  <button onClick={()=>setTab('chart')} className={`tab ${tab==='chart'?'active':'inactive'}`}>📊 Chart</button>
+                  <button onClick={()=>setTab('table')} className={`tab ${tab==='table'?'active':'inactive'}`}>📋 Table</button>
+                </div>
+              </div>
+
+              {/* Summary chips */}
+              <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:8,marginBottom:12}}>
+                {[
+                  {lbl:'Standard Total',  val:`₹${totalOrig.toLocaleString('en-IN')}`, bc:'rgba(239,68,68,0.1)',bo:'rgba(239,68,68,0.3)',tc:'#f87171'},
+                  {lbl:'EquiFlow Total',  val:`₹${totalDyn.toLocaleString('en-IN')}`,  bc:'rgba(52,211,153,0.1)',bo:'rgba(52,211,153,0.3)',tc:'#34d399'},
+                  {lbl:'Defaults Averted',val:`${b.stressIdx.length} mo`,              bc:'rgba(245,158,11,0.1)',bo:'rgba(245,158,11,0.3)',tc:'#fbbf24'},
+                ].map(s=>(
+                  <div key={s.lbl} style={{borderRadius:10,padding:'8px 10px',border:`1px solid ${s.bo}`,background:s.bc,textAlign:'center'}}>
+                    <div style={{fontSize:14,fontWeight:800,color:s.tc}}>{s.val}</div>
+                    <div style={{fontSize:10,color:'#475569',marginTop:2}}>{s.lbl}</div>
+                  </div>
+                ))}
+              </div>
+
+              {tab==='chart'
+                ? <BarChart key={`bc-${key}`} orig={b.orig} dyn={dynEMI} generated={generated} types={b.types}/>
+                : <div style={{maxHeight:230,overflowY:'auto',borderRadius:8}}>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Month</th>
+                          <th className="right" style={{color:'#f87171'}}>Standard</th>
+                          <th className="right" style={{color:'#34d399'}}>EquiFlow</th>
+                          <th className="right">Type</th>
+                          <th className="right">Δ</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {MONTHS.map((m,i)=>{
+                          const tb = typeBadge(b.types[i]);
+                          const delta = dynEMI[i] - b.orig[i];
+                          return (
+                            <tr key={m}>
+                              <td className="mono">{m}</td>
+                              <td className="right" style={{color:'#f87171'}}>₹{b.orig[i].toLocaleString('en-IN')}</td>
+                              <td className="right mono" style={{color:'#34d399'}}>₹{dynEMI[i].toLocaleString('en-IN')}</td>
+                              <td className="right"><span style={{padding:'2px 7px',borderRadius:4,background:tb.bg,color:tb.c,fontSize:10,fontWeight:600}}>{tb.l}</span></td>
+                              <td className="right mono" style={{color:delta<0?'#34d399':delta>0?'#fbbf24':'#475569',fontSize:11}}>
+                                {delta!==0?(delta>0?'+':'')+delta.toLocaleString('en-IN'):'—'}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+              }
+            </div>
+
+            {/* XAI Evidence */}
+            <div className="card">
+              <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:12}}>
+                <div style={{width:26,height:26,borderRadius:7,background:'rgba(139,92,246,0.18)',border:'1px solid rgba(139,92,246,0.4)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" strokeWidth="2.5"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z"/></svg>
+                </div>
+                <div>
+                  <div style={{fontSize:13,fontWeight:700,color:'#f1f5f9'}}>Explainable AI (XAI) Evidence</div>
+                  <div style={{fontSize:10.5,color:'#64748b',marginTop:1}}>Why this schedule was recommended</div>
+                </div>
+                <div style={{marginLeft:'auto',padding:'3px 10px',borderRadius:20,background:'rgba(139,92,246,0.14)',border:'1px solid rgba(139,92,246,0.3)',color:'#a78bfa',fontSize:11,fontWeight:600,flexShrink:0}}>
+                  {b.xai.length} Signals
+                </div>
+              </div>
+              <div style={{display:'flex',flexDirection:'column',gap:8}}>
+                {b.xai.map((r,i)=>(
+                  <div key={i} className="xai-card">
+                    <span style={{fontSize:20,flexShrink:0}}>{r.icon}</span>
+                    <div>
+                      <div style={{fontSize:12,fontWeight:700,color:'#e2e8f0',marginBottom:3}}>Evidence {i+1}: {r.t}</div>
+                      <div style={{fontSize:11,color:'#64748b',lineHeight:1.6}}>{r.b}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Action buttons */}
+            <div className="card">
+              <div style={{fontSize:10.5,color:'#334155',fontWeight:600,textTransform:'uppercase',letterSpacing:'.06em',marginBottom:10}}>Underwriter Actions</div>
+              <div style={{display:'flex',flexDirection:'column',gap:8}}>
+                <button id="approve-btn" onClick={handleApprove} disabled={!generated} className="btn btn-primary" style={{width:'100%'}}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  Approve Schedule & Send SMS Agreement
+                </button>
+                <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+                  <button id="export-btn" onClick={handleExport} className="btn btn-sec">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    Export Audit PDF
+                  </button>
+                  <button id="shock-btn" onClick={handleShock} className="btn btn-danger">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    Simulate Weather Shock
+                  </button>
+                </div>
+              </div>
+              {!generated && <div style={{fontSize:10.5,color:'#1e3a5f',textAlign:'center',marginTop:8}}>Generate AI schedule first to unlock approval</div>}
+            </div>
+
+            {/* Portfolio risk bar */}
+            <div className="card">
+              <div style={{fontSize:10.5,color:'#334155',fontWeight:600,textTransform:'uppercase',letterSpacing:'.06em',marginBottom:10}}>Portfolio Risk Distribution — 421 Active Loans</div>
+              <div className="risk-bar" style={{marginBottom:10}}>
+                <div style={{width:'74%',background:'#10b981',height:'100%',transition:'width .5s'}}></div>
+                <div style={{width:'21%',background:'#f59e0b',height:'100%'}}></div>
+                <div style={{width:'5%', background:'#ef4444',height:'100%'}}></div>
+              </div>
+              <div style={{display:'flex',gap:14,flexWrap:'wrap'}}>
+                {[
+                  {lbl:'Healthy',  pct:'74%',cnt:'312 loans',dot:'#10b981',tc:'#34d399'},
+                  {lbl:'Restructured',pct:'21%',cnt:'88 loans',dot:'#f59e0b',tc:'#fbbf24'},
+                  {lbl:'Critical', pct:'5%', cnt:'21 loans',dot:'#ef4444',tc:'#f87171'},
+                ].map(s=>(
+                  <div key={s.lbl} style={{display:'flex',alignItems:'center',gap:6,fontSize:11.5}}>
+                    <span style={{width:8,height:8,borderRadius:'50%',background:s.dot,flexShrink:0,display:'block'}}></span>
+                    <span style={{fontWeight:700,color:s.tc}}>{s.pct}</span>
+                    <span style={{color:'#475569'}}>{s.lbl}</span>
+                    <span style={{color:'#1e3a5f',fontSize:10}}>{s.cnt}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+          </div>{/* end right */}
+        </div>{/* end split */}
+      </main>
+
+      {/* ===== FOOTER ===== */}
+      <footer className="footer">
+        <div className="footer-inner">
+          <div style={{display:'flex',gap:10,alignItems:'center'}}>
+            <span className="grad-text" style={{fontWeight:800,fontSize:12}}>EquiFlow v2.4.1</span>
+            <span>•</span><span>MFI Underwriting Platform</span>
+            <span>•</span><span>RBI Compliant</span>
+          </div>
+          <div style={{display:'flex',gap:10,alignItems:'center'}}>
+            <span>XAI-CashFlow-Transformer-v3</span>
+            <span>•</span>
+            <span style={{display:'flex',alignItems:'center',gap:5}}>
+              <span className="pulse-dot" style={{width:6,height:6,borderRadius:'50%',background:'#10b981',display:'block'}}></span>
+              Live
+            </span>
+            <span>•</span>
+            <span>Last sync: {new Date().toLocaleTimeString('en-IN')}</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(App));
+</script>
+</body>
+</html>
