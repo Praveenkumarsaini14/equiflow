@@ -1,0 +1,74 @@
+name: EquiFlow CI — Build & Test
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [ "3.11", "3.12" ]
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🐍 Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: 📦 Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 🧹 Lint with flake8
+        run: |
+          pip install flake8
+          # Stop on syntax errors or undefined names (critical errors)
+          flake8 src/ tests/ --count --select=E9,F63,F7,F82 --show-source --statistics
+          # Warn on style issues (non-blocking)
+          flake8 src/ tests/ --count --exit-zero --max-complexity=12 --max-line-length=100 --statistics
+
+      - name: ✅ Run unit tests with pytest
+        run: |
+          pip install pytest pytest-cov
+          cd tests
+          pytest . -v \
+            --tb=short \
+            --cov=../src \
+            --cov-report=term-missing \
+            --cov-report=xml:../coverage.xml \
+            -p no:cacheprovider
+
+      - name: 📊 Upload coverage report
+        if: matrix.python-version == '3.11'
+        uses: codecov/codecov-action@v4
+        with:
+          file: ./coverage.xml
+          flags: unittests
+          name: equiflow-coverage
+          fail_ci_if_error: false
+
+      - name: 🔬 Run simulator smoke test
+        run: |
+          cd src
+          python -c "
+          import sys
+          sys.path.insert(0, '.')
+          from simulator import EquiFlowSimulator
+          from classifier import BorrowerRiskProfile
+          sim = EquiFlowSimulator(profile=BorrowerRiskProfile.SEASONAL)
+          ledger = EquiFlowSimulator.generate_synthetic_ledger(BorrowerRiskProfile.SEASONAL)
+          output = sim.run(ledger, principal=20000, annual_rate=0.24)
+          s = output['summary']
+          assert s.default_periods_equiflow == 0, 'EquiFlow should have 0 defaults'
+          assert s.par30_equiflow == 0.0, 'PAR-30 should be 0 for EquiFlow'
+          print('✅ Smoke test passed — 0 defaults, PAR-30=0.0%')
+          "

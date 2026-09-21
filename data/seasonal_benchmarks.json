@@ -1,0 +1,79 @@
+{
+  "description": "Regional and seasonal cohort benchmarks for MFI borrower income classification",
+  "version": "1.0",
+  "last_updated": "2026-09",
+  "source": "Synthetic — modelled on NABARD SHG survey data and Sa-Dhan MFI reports",
+  "profiles": {
+    "SEASONAL_AGRI": {
+      "label": "Seasonal Agricultural Borrowers",
+      "region": "Maharashtra / Vidarbha Cotton Belt",
+      "description": "Kharif-Rabi cycle farmers with predictable seasonal income pattern",
+      "weekly_cohort_medians": {
+        "Q1_weeks_1_13":   3800.00,
+        "Q2_weeks_14_26":  1650.00,
+        "Q3_weeks_27_39":  2900.00,
+        "Q4_weeks_40_52":  9800.00
+      },
+      "annual_median_revenue": 208000.00,
+      "income_volatility_cv": 0.72,
+      "peak_multiplier": 4.2,
+      "stress_months": ["Jun", "Jul", "Aug"],
+      "peak_months": ["Oct", "Nov", "Dec"],
+      "historical_par30": 18.4,
+      "historical_par30_equiflow_projected": 0.0
+    },
+    "ERRATIC_HANDICRAFT": {
+      "label": "Rural Handicraft Artisans",
+      "region": "Jaipur, Rajasthan",
+      "description": "Festival-linked demand with high week-to-week income variance",
+      "weekly_cohort_medians": {
+        "Q1_weeks_1_13":   4100.00,
+        "Q2_weeks_14_26":  5800.00,
+        "Q3_weeks_27_39":  3200.00,
+        "Q4_weeks_40_52":  7600.00
+      },
+      "annual_median_revenue": 266800.00,
+      "income_volatility_cv": 0.89,
+      "peak_multiplier": 3.1,
+      "stress_months": ["Feb", "Apr", "Jul"],
+      "peak_months": ["Mar", "Oct", "Dec"],
+      "historical_par30": 22.1,
+      "historical_par30_equiflow_projected": 0.0
+    },
+    "SHOCK_URBAN_DRIVER": {
+      "label": "Urban Gig / Daily-Wage Workers",
+      "region": "Lucknow, Uttar Pradesh",
+      "description": "Stable daily income with isolated shock events (vehicle, health)",
+      "weekly_cohort_medians": {
+        "Q1_weeks_1_13":   5400.00,
+        "Q2_weeks_14_26":  5200.00,
+        "Q3_weeks_27_39":  4800.00,
+        "Q4_weeks_40_52":  5600.00
+      },
+      "annual_median_revenue": 280800.00,
+      "income_volatility_cv": 0.18,
+      "peak_multiplier": 1.15,
+      "stress_months": ["Aug"],
+      "peak_months": ["Nov", "Dec"],
+      "historical_par30": 6.3,
+      "historical_par30_equiflow_projected": 0.0
+    }
+  },
+  "regional_event_calendar": {
+    "monsoon_onset":      { "typical_weeks": [22, 23, 24], "revenue_impact": -0.65 },
+    "monsoon_flood_risk": { "typical_weeks": [25, 26, 27], "revenue_impact": -0.80 },
+    "harvest_kharif":     { "typical_weeks": [38, 39, 40, 41, 42], "revenue_impact": 3.80 },
+    "diwali_festival":    { "typical_weeks": [40, 41, 42, 43], "revenue_impact": 2.50 },
+    "eid_festival":       { "typical_weeks": [18, 19, 20], "revenue_impact": 2.10 },
+    "rabi_harvest":       { "typical_weeks": [12, 13, 14], "revenue_impact": 2.20 },
+    "cold_wave":          { "typical_weeks": [3, 4, 5], "revenue_impact": -0.30 }
+  },
+  "rbi_compliance": {
+    "npa_classification_days": 90,
+    "par30_watch_threshold_pct": 5.0,
+    "par90_npa_threshold_pct": 2.0,
+    "max_tenure_extension_pct": 35.0,
+    "min_floor_payment_pct": 10.0,
+    "interest_cap_annual_pct": 36.0
+  }
+}

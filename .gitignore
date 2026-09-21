@@ -1,4 +1,53 @@
-.git/
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+
+# Environment
+.env
+*.local
+
+# Data (generated)
+data/generated/
+*.sqlite3
+*.db
+
+# Streamlit
+.streamlit/secrets.toml
+
+# OS
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Logs
 *.log
+logs/
+
+# Node (if any frontend tooling added later)
+node_modules/
